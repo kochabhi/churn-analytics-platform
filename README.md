@@ -19,7 +19,7 @@ business-ready reporting table. Everything runs locally with Docker Compose, orc
 
 | Stage | Code | Airflow DAG / schedule |
 |---|---|---|
-| **Produce events.** Generates realistic synthetic customer events by sampling each column's real value distribution from the IBM telecom churn dataset (7,043 customers), and publishes them to the `customer_events` Kafka topic. | `data_producer/incremental_event_producer.py` | `incremental_event_producer_dag` (manual) |
+| **Produce events.** Generates realistic synthetic customer events by sampling each column's real value distribution from a public telecom customer-churn dataset (7,043 California customers), and publishes them to the `customer_events` Kafka topic. | `data_producer/incremental_event_producer.py` | `incremental_event_producer_dag` (manual) |
 | **Ingest.** Kafka consumer that creates the `customer_events` schema if needed and writes each event to `telecom_customer_events_raw`. | `streaming_pipeline/stream_processor.py` | `stream_processor_dag` (manual) |
 | **Transform.** PySpark job that loads only events newer than the last processed timestamp, cleans types, maps binary fields, one-hot encodes categorical fields, log-transforms and standardizes revenue columns, and writes the feature table. | `notebooks/data_transformation.py` | `data_transformation_dag` (every 5 min) |
 | **Predict.** Loads new rows incrementally, scores them with a random-forest model (tuned with grid search on ROC-AUC), and writes the churn prediction and probability per customer. | `ml_model/churn_prediction.py`, `ml_model/ml_random_forest.ipynb` | `churn_prediction_dag` (every 15 min) |
